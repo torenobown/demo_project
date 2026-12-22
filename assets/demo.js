@@ -16,7 +16,7 @@ function installCatalog() {
   const chips = document.createElement("ul");
   chips.className = "active-filters";
   chips.setAttribute("aria-label", "Активные фильтры");
-  grid.before(chips);
+  document.querySelector(".catalog-toolbar").after(chips);
   const empty = document.createElement("div");
   empty.className = "catalog-empty";
   empty.innerHTML = '<h3 class="display-heading">Анкеты не найдены</h3><button type="button" class="action primary">Сбросить фильтры</button>';
@@ -68,9 +68,8 @@ function installCatalog() {
     const selected = (field) => form.elements[field].value ? form.elements[field].selectedOptions[0].textContent : "";
     const format = selected("format");
     const service = selected("service");
-    const from = fields.get("ageFrom");
-    const to = fields.get("ageTo");
-    const price = fields.get("priceTo");
+    const [from, to] = fields.get("age").split("-");
+    const [min, max] = fields.get("price").split("-");
     const ordered = [...cards];
     if (sort.value === "age") ordered.sort((a, b) => a.age - b.age);
     if (sort.value === "priceAsc" || sort.value === "priceDesc") {
@@ -82,7 +81,8 @@ function installCatalog() {
       const visible = (!q || card.name.includes(q)) && (!districts.length || districts.includes(card.district)) &&
         (!landmark || card.landmark === landmark) && (!format || card.formats.includes(format)) &&
         (!service || card.services.includes(service)) && (!from || card.age >= Number(from)) &&
-        (!to || card.age <= Number(to)) && (!price || (card.price !== null && card.price <= Number(price)));
+        (!to || card.age <= Number(to)) && (!min || (card.price !== null && Math.ceil(card.price) >= Number(min))) &&
+        (!max || (card.price !== null && card.price <= Number(max)));
       card.element.hidden = !visible;
       if (visible) found++;
       grid.append(card.element);
@@ -110,7 +110,7 @@ function installCatalog() {
     });
     for (const [field, label] of Object.entries({
       q: q && "Имя: " + fields.get("q"), landmark, format, service,
-      ageFrom: from && "От " + from + " лет", ageTo: to && "До " + to + " лет", priceTo: price && "До " + price + " ₽",
+      age: selected("age"), price: selected("price"),
     })) chip(label, () => { form.elements[field].value = ""; });
     chips.hidden = !chips.childElementCount;
   }
@@ -138,6 +138,27 @@ for (const carousel of document.querySelectorAll(".card-carousel")) {
     segments.forEach((element, position) => element.toggleAttribute("data-current", position === active));
     carousel.querySelector('[role="status"]').textContent = `Фото ${active + 1} из ${photos.length}`;
   }
+  let start = null;
+  let swiped = false;
+  const frame = carousel.querySelector(".profile-card-image");
+  frame.addEventListener("pointerdown", (event) => {
+    swiped = false;
+    start = event.pointerType === "touch" && event.isPrimary ? event : null;
+  });
+  frame.addEventListener("pointercancel", () => { start = null; });
+  frame.addEventListener("pointerup", (event) => {
+    if (!start || start.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) < 36 || Math.abs(dx) <= Math.abs(dy)) return;
+    swiped = true;
+    show(active + (dx < 0 ? 1 : -1));
+  });
+  frame.addEventListener("click", (event) => {
+    if (swiped) event.preventDefault();
+    swiped = false;
+  });
   carousel.querySelector(".carousel-prev").addEventListener("click", () => show(active - 1));
   carousel.querySelector(".carousel-next").addEventListener("click", () => show(active + 1));
   carousel.querySelector(".profile-card-image").addEventListener("pointermove", (event) => {
@@ -190,7 +211,7 @@ if (gallery) {
   if (triggers.length <= 1) dialog.querySelectorAll("[data-prev], [data-next]").forEach((button) => { button.hidden = true; });
 }
 
-document.querySelector(".contact-number")?.addEventListener("click", async (event) => {
+document.querySelector(".contact-number")?.addEventListener("click", async () => {
   const number = document.querySelector('.contact-panel a[href^="tel:"]').getAttribute("href").slice(4);
   let message = "Номер скопирован";
   try { await navigator.clipboard.writeText(number); }
