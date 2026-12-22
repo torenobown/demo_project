@@ -68,9 +68,8 @@ function installCatalog() {
     const selected = (field) => form.elements[field].value ? form.elements[field].selectedOptions[0].textContent : "";
     const format = selected("format");
     const service = selected("service");
-    const from = fields.get("ageFrom");
-    const to = fields.get("ageTo");
-    const price = fields.get("priceTo");
+    const [from, to] = fields.get("age").split("-");
+    const [min, max] = fields.get("price").split("-");
     const ordered = [...cards];
     if (sort.value === "age") ordered.sort((a, b) => a.age - b.age);
     if (sort.value === "priceAsc" || sort.value === "priceDesc") {
@@ -82,7 +81,8 @@ function installCatalog() {
       const visible = (!q || card.name.includes(q)) && (!districts.length || districts.includes(card.district)) &&
         (!landmark || card.landmark === landmark) && (!format || card.formats.includes(format)) &&
         (!service || card.services.includes(service)) && (!from || card.age >= Number(from)) &&
-        (!to || card.age <= Number(to)) && (!price || (card.price !== null && card.price <= Number(price)));
+        (!to || card.age <= Number(to)) && (!min || (card.price !== null && Math.ceil(card.price) >= Number(min))) &&
+        (!max || (card.price !== null && card.price <= Number(max)));
       card.element.hidden = !visible;
       if (visible) found++;
       grid.append(card.element);
@@ -110,7 +110,7 @@ function installCatalog() {
     });
     for (const [field, label] of Object.entries({
       q: q && "Имя: " + fields.get("q"), landmark, format, service,
-      ageFrom: from && "От " + from + " лет", ageTo: to && "До " + to + " лет", priceTo: price && "До " + price + " ₽",
+      age: selected("age"), price: selected("price"),
     })) chip(label, () => { form.elements[field].value = ""; });
     chips.hidden = !chips.childElementCount;
   }
