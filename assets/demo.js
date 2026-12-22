@@ -16,7 +16,7 @@ function installCatalog() {
   const chips = document.createElement("ul");
   chips.className = "active-filters";
   chips.setAttribute("aria-label", "Активные фильтры");
-  grid.before(chips);
+  document.querySelector(".catalog-toolbar").after(chips);
   const empty = document.createElement("div");
   empty.className = "catalog-empty";
   empty.innerHTML = '<h3 class="display-heading">Анкеты не найдены</h3><button type="button" class="action primary">Сбросить фильтры</button>';
