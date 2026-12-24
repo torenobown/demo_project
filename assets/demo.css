@@ -32,28 +32,3 @@
 .demo-lightbox [data-prev], .demo-lightbox [data-next] { position: absolute; top: 50%; transform: translateY(-50%); }
 .demo-lightbox [data-prev] { left: .4rem; }
 .demo-lightbox [data-next] { right: .4rem; }
-
-.demo-hint { color: var(--color-muted); font-size: .82rem; line-height: 1.45; text-wrap: pretty; }
-.demo-request { white-space: nowrap; }
-.contact-panel .contact-buttons:has(.demo-request) { gap: .5rem; }
-.contact-panel .contact-buttons:has(.demo-request) .action { padding-inline: .35rem; }
-#demo-callback {
-  width: min(24rem, calc(100vw - 2rem));
-  margin: auto;
-  padding: 1.5rem;
-  border-radius: .9rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-surface);
-  color: var(--color-ink);
-}
-#demo-callback::backdrop { background: rgb(38 18 29 / 56%); }
-#demo-callback h2 { font: 1.7rem/1.2 var(--font-serif); }
-#demo-callback p { margin-block: .85rem; line-height: 1.5; font-size: .95rem; }
-#demo-callback p + p { color: var(--color-muted); font-size: .85rem; }
-#demo-callback button { width: 100%; margin-top: .35rem; }
-@media (max-width: 950px) {
-  .contact-rail .contact-buttons:has(.demo-request) { grid-template-columns: 2fr 3fr; }
-  .contact-rail .demo-hint { text-align: center; font-size: .77rem; }
-  body:has(.contact-rail .demo-request) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); }
-  html:has(.contact-rail .demo-request) { scroll-padding-bottom: 12rem; }
-}

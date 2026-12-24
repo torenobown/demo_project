@@ -225,14 +225,3 @@ document.querySelector(".contact-number")?.addEventListener("click", async () =>
 });
 
 installCatalog();
-
-const requestDialog = document.querySelector("#demo-callback");
-if (requestDialog) {
-  document.querySelector(".demo-request").addEventListener("click", () => requestDialog.showModal());
-  requestDialog.addEventListener("click", (event) => {
-    if (event.target !== requestDialog) return;
-    const rect = requestDialog.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right ||
-        event.clientY < rect.top || event.clientY > rect.bottom) requestDialog.close();
-  });
-}
